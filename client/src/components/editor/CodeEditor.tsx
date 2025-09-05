@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest } from "@/lib/queryClient";
-import { X, Play, Save, FileText, Folder, ChevronRight, ChevronDown } from "lucide-react";
+import { X, Play, Save, FileText, Folder, ChevronRight, ChevronDown, Plus } from "lucide-react";
 import type { Project, ProjectFile } from "@shared/schema";
 
 interface CodeEditorProps {
@@ -146,7 +146,7 @@ export default function CodeEditor({ project, className }: CodeEditorProps) {
 
   const openFile = (file: ProjectFile) => {
     if (file.isDirectory) return;
-    
+
     if (!openFiles.find(f => f.id === file.id)) {
       setOpenFiles(prev => [...prev, file]);
       setFileContents(prev => ({
@@ -164,7 +164,7 @@ export default function CodeEditor({ project, className }: CodeEditorProps) {
       delete newContents[fileId];
       return newContents;
     });
-    
+
     if (activeFileId === fileId) {
       const remainingFiles = openFiles.filter(f => f.id !== fileId);
       setActiveFileId(remainingFiles.length > 0 ? remainingFiles[remainingFiles.length - 1].id : null);
@@ -219,16 +219,16 @@ export default function CodeEditor({ project, className }: CodeEditorProps) {
               <ChevronDown className="w-4 h-4 mr-1" /> : 
               <ChevronRight className="w-4 h-4 mr-1" />
           )}
-          
+
           {node.isDirectory ? (
             <Folder className="w-4 h-4 mr-2 text-chart-2" />
           ) : (
             <FileText className="w-4 h-4 mr-2 text-chart-3" />
           )}
-          
+
           <span className="truncate">{node.name}</span>
         </div>
-        
+
         {node.isDirectory && expandedFolders.has(node.id) && node.children && (
           renderFileTree(node.children, depth + 1)
         )}
@@ -308,7 +308,7 @@ export default function CodeEditor({ project, className }: CodeEditorProps) {
             </Button>
           </div>
         </div>
-        
+
         <ScrollArea className="h-[calc(100%-60px)]">
           {isLoadingFiles ? (
             <div className="p-4 text-center">
@@ -346,7 +346,7 @@ export default function CodeEditor({ project, className }: CodeEditorProps) {
         {openFiles.length === 0 ? (
           <div className="flex-1 flex items-center justify-center bg-background">
             <div className="text-center">
-              <Code className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium mb-2">Welcome to CodeCraft AI</h3>
               <p className="text-muted-foreground mb-4">Select a file from the explorer or create a new one to start coding</p>
               <div className="flex gap-2 justify-center">
