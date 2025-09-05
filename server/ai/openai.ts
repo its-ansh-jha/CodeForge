@@ -133,7 +133,6 @@ ${request.projectContext.files.map(f => `${f.name} (${f.language}): ${f.content.
         model: "gpt-5",
         messages,
         response_format: { type: "json_object" },
-        temperature: 0.8,
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
