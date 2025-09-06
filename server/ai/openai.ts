@@ -97,9 +97,11 @@ You have access to the full project context and can:
 
 Always provide helpful, actionable responses. When suggesting code changes, format them clearly and explain the reasoning.
 
+When providing code blocks, always include appropriate filenames and use standard language identifiers (e.g., "javascript", "typescript", "python", "html", "css", "json", etc.).
+
 Respond with a JSON object containing:
 - message: your response text
-- codeBlocks: array of code blocks with language and code
+- codeBlocks: array of code blocks with language, code, and filename (e.g., [{"language": "typescript", "code": "...", "filename": "component.tsx"}])
 - suggestions: array of actionable suggestions
 - actions: array of actions the user can take (like "apply_code", "create_file", etc.)`;
 

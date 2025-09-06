@@ -165,6 +165,44 @@ export default function AIChat({ project, className }: AIChatProps) {
     },
   });
 
+  // Create file mutation
+  const createFileMutation = useMutation({
+    mutationFn: async ({ filename, content, language }: { filename: string; content: string; language: string }) => {
+      await apiRequest('POST', `/api/projects/${project?.id}/files`, {
+        name: filename,
+        path: filename,
+        content: content,
+        language: language,
+        isDirectory: false
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "File Created",
+        description: "File has been created successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/projects', project?.id, 'files'] });
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to create file",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -214,6 +252,15 @@ export default function AIChat({ project, className }: AIChatProps) {
     applyCodeMutation.mutate({
       filename,
       code: codeBlock.code,
+      language: codeBlock.language
+    });
+  };
+
+  const createFileFromCodeBlock = (codeBlock: { language: string; code: string; filename?: string }) => {
+    const filename = codeBlock.filename || `new-file.${getExtensionFromLanguage(codeBlock.language)}`;
+    createFileMutation.mutate({
+      filename,
+      content: codeBlock.code,
       language: codeBlock.language
     });
   };
@@ -480,7 +527,7 @@ export default function AIChat({ project, className }: AIChatProps) {
               )}
             </Button>
           </div>
-          
+
           <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
             <div className="flex items-center space-x-4">
               <span>Context: {project.name}</span>
