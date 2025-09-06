@@ -42,7 +42,7 @@ export class AIService {
     try {
       const contextFiles = request.files?.map(f => `File: ${f.name}\n${f.content}`).join('\n\n') || '';
       const contextInfo = request.context?.join('\n') || '';
-      
+
       const systemPrompt = `You are an expert software developer and code generator. You specialize in ${request.framework || 'modern web development'} using ${request.language || 'JavaScript/TypeScript'}.
 
 Generate high-quality, production-ready code that follows best practices. Always respond with a JSON object containing:
@@ -71,7 +71,7 @@ Please generate the requested code following best practices and considering the 
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
-      
+
       return {
         code: result.code || '',
         explanation: result.explanation || '',
@@ -97,13 +97,18 @@ You have access to the full project context and can:
 
 Always provide helpful, actionable responses. When suggesting code changes, format them clearly and explain the reasoning.
 
-When providing code blocks, always include appropriate filenames and use standard language identifiers (e.g., "javascript", "typescript", "python", "html", "css", "json", etc.).
-
-Respond with a JSON object containing:
+You must respond with JSON containing:
 - message: your response text
-- codeBlocks: array of code blocks with language, code, and filename (e.g., [{"language": "typescript", "code": "...", "filename": "component.tsx"}])
-- suggestions: array of actionable suggestions
-- actions: array of actions the user can take (like "apply_code", "create_file", etc.)`;
+- codeBlocks: array of code blocks (optional) with structure: { language: string, code: string, filename: string } - ALWAYS provide a meaningful filename with proper extension
+- suggestions: array of helpful suggestions (optional)
+- actions: array of actionable items (optional) with structure: { type: string, data: any }
+
+When providing code blocks:
+1. Always specify the language
+2. Always provide a meaningful filename with proper extension (e.g., "components/Button.tsx", "utils/api.js", "styles/main.css")
+3. Provide complete, functional code
+4. Include helpful comments
+5. Follow best practices for the language/framework`;
 
       const contextInfo = request.projectContext ? 
         `Project Context:
@@ -138,7 +143,7 @@ ${request.projectContext.files.map(f => `${f.name} (${f.language}): ${f.content.
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
-      
+
       return {
         message: result.message || '',
         codeBlocks: result.codeBlocks || [],
@@ -184,7 +189,7 @@ Please diagnose the issue and provide a fix.`
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
-      
+
       return {
         diagnosis: result.diagnosis || '',
         fixedCode: result.fixedCode || code,
@@ -204,7 +209,7 @@ Please diagnose the issue and provide a fix.`
   }> {
     try {
       const fileList = files.map(f => `${f.name} (${f.language}): ${f.content.slice(0, 300)}...`).join('\n\n');
-      
+
       const response = await openai.chat.completions.create({
         model: "gpt-5",
         messages: [
@@ -229,7 +234,7 @@ Please analyze the framework, structure, and provide suggestions.`
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
-      
+
       return {
         framework: result.framework || 'unknown',
         structure: result.structure || '',

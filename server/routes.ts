@@ -158,8 +158,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Access denied" });
       }
       
+      // Ensure filename has proper extension if not provided
+      const { name, path, content, language } = req.body;
       const fileData = insertProjectFileSchema.parse({
-        ...req.body,
+        name: name || path,
+        path: path || name,
+        content,
+        language,
         projectId,
       });
       

@@ -291,12 +291,15 @@ export default function AIChat({ project, className }: AIChatProps) {
     const extMap: Record<string, string> = {
       javascript: 'js',
       typescript: 'ts',
+      jsx: 'jsx',
+      tsx: 'tsx',
       python: 'py',
       html: 'html',
       css: 'css',
       json: 'json',
       markdown: 'md',
       yaml: 'yml',
+      yml: 'yml',
       xml: 'xml',
       php: 'php',
       ruby: 'rb',
@@ -304,10 +307,19 @@ export default function AIChat({ project, className }: AIChatProps) {
       rust: 'rs',
       java: 'java',
       cpp: 'cpp',
+      'c++': 'cpp',
       c: 'c',
       bash: 'sh',
+      shell: 'sh',
+      sql: 'sql',
+      dockerfile: 'dockerfile',
+      text: 'txt',
+      plaintext: 'txt',
     };
-    return extMap[language] || 'txt';
+    
+    // Normalize language name to lowercase
+    const normalizedLanguage = language.toLowerCase().trim();
+    return extMap[normalizedLanguage] || 'txt';
   };
 
   const quickActions = [
