@@ -312,7 +312,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userMessage = await storage.addMessage({
         conversationId,
         role: 'user',
-        content,
+        content: content.trim(),
       });
       
       // Get project context for AI
@@ -345,18 +345,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const assistantMessage = await storage.addMessage({
         conversationId,
         role: 'assistant',
-        content: aiResponse.message,
+        content: aiResponse.message || 'Sorry, I encountered an error generating a response.',
         metadata: {
-          codeBlocks: aiResponse.codeBlocks,
-          suggestions: aiResponse.suggestions,
-          actions: aiResponse.actions,
+          codeBlocks: aiResponse.codeBlocks || [],
+          suggestions: aiResponse.suggestions || [],
+          actions: aiResponse.actions || [],
         }
       });
       
       res.json({
         userMessage,
         assistantMessage,
-        aiResponse
+        aiResponse: {
+          message: aiResponse.message,
+          codeBlocks: aiResponse.codeBlocks || [],
+          suggestions: aiResponse.suggestions || [],
+          actions: aiResponse.actions || []
+        }
       });
     } catch (error) {
       console.error("Error sending message:", error);

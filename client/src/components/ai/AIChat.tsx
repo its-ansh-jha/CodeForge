@@ -101,8 +101,28 @@ export default function AIChat({ project, className }: AIChatProps) {
       });
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/conversations', currentConversationId, 'messages'] });
+    onSuccess: (data) => {
+      // Add the new messages directly to the cache instead of invalidating
+      queryClient.setQueryData(
+        ['/api/conversations', currentConversationId, 'messages'],
+        (oldMessages: any[] = []) => {
+          // Check if messages already exist to prevent duplicates
+          const userMessageExists = oldMessages.some(msg => msg.id === data.userMessage?.id);
+          const assistantMessageExists = oldMessages.some(msg => msg.id === data.assistantMessage?.id);
+          
+          const newMessages = [...oldMessages];
+          
+          if (data.userMessage && !userMessageExists) {
+            newMessages.push(data.userMessage);
+          }
+          
+          if (data.assistantMessage && !assistantMessageExists) {
+            newMessages.push(data.assistantMessage);
+          }
+          
+          return newMessages;
+        }
+      );
       setMessageInput("");
       setIsTyping(false);
     },
@@ -220,8 +240,10 @@ export default function AIChat({ project, className }: AIChatProps) {
   const handleSendMessage = async () => {
     if (!messageInput.trim() || !currentConversationId || sendMessageMutation.isPending) return;
 
+    const messageToSend = messageInput.trim();
+    setMessageInput(""); // Clear input immediately to prevent double-send
     setIsTyping(true);
-    sendMessageMutation.mutate(messageInput);
+    sendMessageMutation.mutate(messageToSend);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
